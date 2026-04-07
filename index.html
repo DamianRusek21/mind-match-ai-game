@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mind Match: Rock Paper Scissors vs Learning AI</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #111827 45%, #1e293b 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 28px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 28px 28px 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.14), rgba(15, 23, 42, 0));
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.12);
+      color: #bfdbfe;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 12px 0 0;
+      max-width: 780px;
+      color: #cbd5e1;
+      font-size: 1.02rem;
+      line-height: 1.65;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 0;
+    }
+
+    .panel {
+      padding: 24px 28px 28px;
+    }
+
+    .panel + .panel {
+      border-left: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(2, 6, 23, 0.3);
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      color: #e2e8f0;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .score-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .score-card .label {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .score-card .value {
+      font-size: clamp(1.8rem, 4vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .difficulty {
+      display: inline-flex;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.9);
+      padding: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .difficulty button,
+    .action-btn,
+    .move-btn {
+      border: none;
+      cursor: pointer;
+      transition: 0.2s ease;
+      font: inherit;
+    }
+
+    .difficulty button {
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: transparent;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .difficulty button.active {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: white;
+      box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+    }
+
+    .action-btn {
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      font-weight: 700;
+    }
+
+    .action-btn:hover,
+    .move-btn:hover,
+    .difficulty button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .moves {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .move-btn {
+      min-height: 130px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.96));
+      color: white;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      padding: 16px;
+    }
+
+    .move-btn .emoji {
+      font-size: 2.3rem;
+    }
+
+    .move-btn .name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .arena {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 18px;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .fighter {
+      text-align: center;
+      background: rgba(2, 6, 23, 0.35);
+      border-radius: 20px;
+      padding: 18px 12px;
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .fighter .tag {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .fighter .big {
+      font-size: 3rem;
+      margin-bottom: 8px;
+    }
+
+    .fighter .picked {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .vs {
+      font-weight: 900;
+      color: #60a5fa;
+      letter-spacing: 0.08em;
+      font-size: 1rem;
+    }
+
+    .result-box,
+    .insight-box,
+    .history-box,
+    .stats-box {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .result-text {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .result-subtext,
+    .insight-box p,
+    .history-item small,
+    .stats-note {
+      margin: 0;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .history-item {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(2, 6, 23, 0.35);
+      border: 1px solid rgba(148, 163, 184, 0.08);
+    }
+
+    .history-item strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    .bars {
+      display: grid;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .bar-row {
+      display: grid;
+      gap: 8px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      height: 12px;
+      width: 100%;
+      border-radius: 999px;
+      background: rgba(51, 65, 85, 0.8);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      color: #94a3b8;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel + .panel {
+        border-left: none;
+        border-top: 1px solid rgba(148, 163, 184, 0.14);
+      }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 14px; }
+      .hero, .panel { padding-left: 18px; padding-right: 18px; }
+      .moves { grid-template-columns: 1fr; }
+      .scoreboard { grid-template-columns: 1fr; }
+      .arena { grid-template-columns: 1fr; }
+      .vs { text-align: center; }
+      .controls { flex-direction: column; align-items: stretch; }
+      .difficulty { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <div class="eyebrow">Original JS Game • AI Opponent • Live Deploy Ready</div>
+      <h1>Mind Match</h1>
+      <p class="subtitle">
+        A Rock Paper Scissors game where the AI does more than guess. It studies your choices,
+        looks for patterns, and tries to counter what you are most likely to play next.
+      </p>
+    </section>
+
+    <div class="grid">
+      <section class="panel">
+        <h2 class="section-title">Play Against the Learning AI</h2>
+
+        <div class="scoreboard">
+          <div class="score-card">
+            <div class="label">You</div>
+            <div class="value" id="playerScore">0</div>
+          </div>
+          <div class="score-card">
+            <div class="label">AI</div>
+            <div class="value" id="aiScore">0</div>
+          </div>
+          <div class="score-card">
+            <div class="label">Ties</div>
+            <div class="value" id="tieScore">0</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="difficulty" aria-label="Select difficulty">
+            <button class="difficulty-btn active" data-mode="easy">Easy</button>
+            <button class="difficulty-btn" data-mode="medium">Medium</button>
+            <button class="difficulty-btn" data-mode="hard">Hard</button>
+          </div>
+          <button class="action-btn" id="resetRound">Reset Round Data</button>
+          <button class="action-btn" id="resetAll">Reset Everything</button>
+        </div>
+
+        <div class="moves">
+          <button class="move-btn" data-move="rock">
+            <div class="emoji">🪨</div>
+            <div class="name">Rock</div>
+          </button>
+          <button class="move-btn" data-move="paper">
+            <div class="emoji">📄</div>
+            <div class="name">Paper</div>
+          </button>
+          <button class="move-btn" data-move="scissors">
+            <div class="emoji">✂️</div>
+            <div class="name">Scissors</div>
+          </button>
+        </div>
+
+        <div class="arena">
+          <div class="fighter">
+            <div class="tag">You</div>
+            <div class="big" id="playerEmoji">❔</div>
+            <div class="picked" id="playerMoveText">Waiting for your move</div>
+          </div>
+          <div class="vs">VS</div>
+          <div class="fighter">
+            <div class="tag">AI</div>
+            <div class="big" id="aiEmoji">🤖</div>
+            <div class="picked" id="aiMoveText">Watching your patterns</div>
+          </div>
+        </div>
+
+        <div class="result-box">
+          <p class="result-text" id="resultText">Pick a move to start the game.</p>
+          <p class="result-subtext" id="resultSubtext">
+            Easy mode plays mostly random. Medium mixes logic with randomness. Hard actively tries to learn your habits.
+          </p>
+        </div>
+
+        <div class="insight-box">
+          <h2 class="section-title">AI Thought Process</h2>
+          <p id="aiInsight">
+            The AI has not seen enough yet. Once you play a few rounds, it will start looking for repeat tendencies.
+          </p>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="stats-box">
+          <h2 class="section-title">Your Move Tendencies</h2>
+          <p class="stats-note">The bars update live so you can see what the AI is learning about you.</p>
+          <div class="bars">
+            <div class="bar-row">
+              <div class="bar-label"><span>Rock</span><span id="rockPct">0%</span></div>
+              <div class="bar-track"><div class="bar-fill" id="rockBar"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label"><span>Paper</span><span id="paperPct">0%</span></div>
+              <div class="bar-track"><div class="bar-fill" id="paperBar"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label"><span>Scissors</span><span id="scissorsPct">0%</span></div>
+              <div class="bar-track"><div class="bar-fill" id="scissorsBar"></div></div>
+            </div>
+          </div>
+          <p class="footer-note" id="patternSummary">
+            No pattern yet. Start playing and the AI will begin building a profile of your habits.
+          </p>
+        </div>
+
+        <div class="history-box">
+          <h2 class="section-title">Recent Rounds</h2>
+          <div class="history-list" id="historyList">
+            <div class="history-item">
+              <strong>No rounds played yet.</strong>
+              <small>Your last few rounds will show up here.</small>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const moves = ["rock", "paper", "scissors"];
+    const emojiMap = {
+      rock: "🪨",
+      paper: "📄",
+      scissors: "✂️"
+    };
+
+    const beats = {
+      rock: "scissors",
+      paper: "rock",
+      scissors: "paper"
+    };
+
+    const counters = {
+      rock: "paper",
+      paper: "scissors",
+      scissors: "rock"
+    };
+
+    const state = {
+      mode: "easy",
+      playerScore: 0,
+      aiScore: 0,
+      tieScore: 0,
+      history: [],
+      moveCounts: { rock: 0, paper: 0, scissors: 0 },
+      transitionCounts: {
+        rock: { rock: 0, paper: 0, scissors: 0 },
+        paper: { rock: 0, paper: 0, scissors: 0 },
+        scissors: { rock: 0, paper: 0, scissors: 0 }
+      },
+      lastPlayerMove: null,
+      lastInsight: ""
+    };
+
+    const playerScoreEl = document.getElementById("playerScore");
+    const aiScoreEl = document.getElementById("aiScore");
+    const tieScoreEl = document.getElementById("tieScore");
+    const playerEmojiEl = document.getElementById("playerEmoji");
+    const aiEmojiEl = document.getElementById("aiEmoji");
+    const playerMoveTextEl = document.getElementById("playerMoveText");
+    const aiMoveTextEl = document.getElementById("aiMoveText");
+    const resultTextEl = document.getElementById("resultText");
+    const resultSubtextEl = document.getElementById("resultSubtext");
+    const aiInsightEl = document.getElementById("aiInsight");
+    const historyListEl = document.getElementById("historyList");
+    const patternSummaryEl = document.getElementById("patternSummary");
+
+    const moveButtons = document.querySelectorAll(".move-btn");
+    const difficultyButtons = document.querySelectorAll(".difficulty-btn");
+
+    function capitalize(word) {
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    }
+
+    function randomMove() {
+      return moves[Math.floor(Math.random() * moves.length)];
+    }
+
+    function getPredictedPlayerMove() {
+      const totalRounds = state.history.length;
+      if (totalRounds === 0) return { prediction: null, reason: "No data yet." };
+
+      let prediction = null;
+      let reason = "";
+
+      if (state.lastPlayerMove) {
+        const transitions = state.transitionCounts[state.lastPlayerMove];
+        const transitionTotal = transitions.rock + transitions.paper + transitions.scissors;
+
+        if (transitionTotal > 0) {
+          prediction = Object.entries(transitions).sort((a, b) => b[1] - a[1])[0][0];
+          reason = `After you play ${capitalize(state.lastPlayerMove)}, you most often switch to ${capitalize(prediction)}.`;
+          return { prediction, reason };
+        }
+      }
+
+      prediction = Object.entries(state.moveCounts).sort((a, b) => b[1] - a[1])[0][0];
+      reason = `${capitalize(prediction)} has been your most common move overall.`;
+      return { prediction, reason };
+    }
+
+    function chooseAIMove() {
+      const { prediction, reason } = getPredictedPlayerMove();
+      let aiMove = randomMove();
+      let insight = "The AI went random this round.";
+
+      if (state.mode === "easy") {
+        const randomChance = Math.random();
+        if (prediction && randomChance > 0.7) {
+          aiMove = counters[prediction];
+          insight = `Easy mode took a small guess. ${reason} So it played ${capitalize(aiMove)} to counter that.`;
+        }
+      }
+
+      if (state.mode === "medium") {
+        if (prediction && Math.random() > 0.45) {
+          aiMove = counters[prediction];
+          insight = `Medium mode mixed pattern-reading with randomness. ${reason} It responded with ${capitalize(aiMove)}.`;
+        } else {
+          aiMove = randomMove();
+          insight = "Medium mode stayed unpredictable and chose a random move.";
+        }
+      }
+
+      if (state.mode === "hard") {
+        if (prediction) {
+          aiMove = counters[prediction];
+          insight = `Hard mode used your history. ${reason} It chose ${capitalize(aiMove)} as the strongest counter.`;
+        } else {
+          aiMove = randomMove();
+          insight = "Hard mode had no solid pattern yet, so it opened with a random move.";
+        }
+      }
+
+      state.lastInsight = insight;
+      return aiMove;
+    }
+
+    function getWinner(playerMove, aiMove) {
+      if (playerMove === aiMove) return "tie";
+      return beats[playerMove] === aiMove ? "player" : "ai";
+    }
+
+    function updateLearning(playerMove) {
+      state.moveCounts[playerMove] += 1;
+
+      if (state.lastPlayerMove) {
+        state.transitionCounts[state.lastPlayerMove][playerMove] += 1;
+      }
+
+      state.lastPlayerMove = playerMove;
+    }
+
+    function updateStatsUI() {
+      const total = state.moveCounts.rock + state.moveCounts.paper + state.moveCounts.scissors;
+      const percentages = {
+        rock: total ? Math.round((state.moveCounts.rock / total) * 100) : 0,
+        paper: total ? Math.round((state.moveCounts.paper / total) * 100) : 0,
+        scissors: total ? Math.round((state.moveCounts.scissors / total) * 100) : 0
+      };
+
+      document.getElementById("rockPct").textContent = `${percentages.rock}%`;
+      document.getElementById("paperPct").textContent = `${percentages.paper}%`;
+      document.getElementById("scissorsPct").textContent = `${percentages.scissors}%`;
+      document.getElementById("rockBar").style.width = `${percentages.rock}%`;
+      document.getElementById("paperBar").style.width = `${percentages.paper}%`;
+      document.getElementById("scissorsBar").style.width = `${percentages.scissors}%`;
+
+      if (total === 0) {
+        patternSummaryEl.textContent = "No pattern yet. Start playing and the AI will begin building a profile of your habits.";
+        return;
+      }
+
+      const mostUsed = Object.entries(state.moveCounts).sort((a, b) => b[1] - a[1])[0][0];
+      patternSummaryEl.textContent = `So far, your most common move is ${capitalize(mostUsed)}. On harder modes, the AI will try to exploit that tendency.`;
+    }
+
+    function updateHistoryUI() {
+      if (state.history.length === 0) {
+        historyListEl.innerHTML = `
+          <div class="history-item">
+            <strong>No rounds played yet.</strong>
+            <small>Your last few rounds will show up here.</small>
+          </div>
+        `;
+        return;
+      }
+
+      const latest = state.history.slice(-6).reverse();
+      historyListEl.innerHTML = latest.map((round, index) => `
+        <div class="history-item">
+          <strong>Round ${state.history.length - index}: You played ${capitalize(round.playerMove)}, AI played ${capitalize(round.aiMove)}.</strong>
+          <small>${round.resultLabel}. ${round.note}</small>
+        </div>
+      `).join("");
+    }
+
+    function updateScoreUI() {
+      playerScoreEl.textContent = state.playerScore;
+      aiScoreEl.textContent = state.aiScore;
+      tieScoreEl.textContent = state.tieScore;
+    }
+
+    function handleRound(playerMove) {
+      const aiMove = chooseAIMove();
+      const winner = getWinner(playerMove, aiMove);
+
+      playerEmojiEl.textContent = emojiMap[playerMove];
+      aiEmojiEl.textContent = emojiMap[aiMove];
+      playerMoveTextEl.textContent = `You picked ${capitalize(playerMove)}`;
+      aiMoveTextEl.textContent = `AI picked ${capitalize(aiMove)}`;
+
+      let resultLabel = "";
+      let note = "";
+
+      if (winner === "player") {
+        state.playerScore += 1;
+        resultLabel = "You win this round.";
+        note = `${capitalize(playerMove)} beats ${capitalize(aiMove)}.`;
+      } else if (winner === "ai") {
+        state.aiScore += 1;
+        resultLabel = "AI wins this round.";
+        note = `${capitalize(aiMove)} beats ${capitalize(playerMove)}.`;
+      } else {
+        state.tieScore += 1;
+        resultLabel = "This round is a tie.";
+        note = `Both sides played ${capitalize(playerMove)}.`;
+      }
+
+      resultTextEl.textContent = resultLabel;
+      resultSubtextEl.textContent = note;
+      aiInsightEl.textContent = state.lastInsight;
+
+      state.history.push({
+        playerMove,
+        aiMove,
+        winner,
+        resultLabel,
+        note
+      });
+
+      updateLearning(playerMove);
+      updateScoreUI();
+      updateStatsUI();
+      updateHistoryUI();
+    }
+
+    function resetRoundData() {
+      state.history = [];
+      state.moveCounts = { rock: 0, paper: 0, scissors: 0 };
+      state.transitionCounts = {
+        rock: { rock: 0, paper: 0, scissors: 0 },
+        paper: { rock: 0, paper: 0, scissors: 0 },
+        scissors: { rock: 0, paper: 0, scissors: 0 }
+      };
+      state.lastPlayerMove = null;
+      state.lastInsight = "";
+
+      playerEmojiEl.textContent = "❔";
+      aiEmojiEl.textContent = "🤖";
+      playerMoveTextEl.textContent = "Waiting for your move";
+      aiMoveTextEl.textContent = "Watching your patterns";
+      resultTextEl.textContent = "Round data cleared.";
+      resultSubtextEl.textContent = "Scores stayed the same, but the AI forgot your previous tendencies.";
+      aiInsightEl.textContent = "The AI memory for move patterns has been reset.";
+
+      updateStatsUI();
+      updateHistoryUI();
+    }
+
+    function resetEverything() {
+      state.playerScore = 0;
+      state.aiScore = 0;
+      state.tieScore = 0;
+      updateScoreUI();
+      resetRoundData();
+      resultTextEl.textContent = "Everything has been reset.";
+      resultSubtextEl.textContent = "You are back at round one with a fresh scoreboard and no AI memory.";
+    }
+
+    moveButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        handleRound(button.dataset.move);
+      });
+    });
+
+    difficultyButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        difficultyButtons.forEach((btn) => btn.classList.remove("active"));
+        button.classList.add("active");
+        state.mode = button.dataset.mode;
+        resultTextEl.textContent = `${capitalize(state.mode)} mode selected.`;
+        resultSubtextEl.textContent = state.mode === "easy"
+          ? "The AI will mostly behave randomly, with only a little pattern-reading."
+          : state.mode === "medium"
+          ? "The AI now mixes randomness with prediction, which makes it harder to read."
+          : "The AI will now fully use your move history to predict and counter your habits.";
+      });
+    });
+
+    document.getElementById("resetRound").addEventListener("click", resetRoundData);
+    document.getElementById("resetAll").addEventListener("click", resetEverything);
+
+    updateScoreUI();
+    updateStatsUI();
+    updateHistoryUI();
+  </script>
+</body>
+</html>
